@@ -7,8 +7,8 @@ commit results + flip to done when finished. Don't touch a row owned by someone 
 | id | n | lr | max_steps | owner | status | notes |
 |----|---|----|-----------|-------|--------|-------|
 | cal-n256-lr1e3 | 256 | 1e-3 | 60k | tomer | done | FID still falling, f_mem=0 — undertrained |
-| cal-n256-lr1e2 | 256 | 1e-2 | 60k | - | todo | does higher LR reach memorization + stay stable? |
-| cal-n64-lr1e2  | 64  | 1e-2 | 60k | - | todo | smallest n, fastest memorization |
+| cal-n256-lr1e2 | 256 | 1e-2 | 60k | tomer | running | does higher LR reach memorization + stay stable? |
+| cal-n64-lr1e2  | 64  | 1e-2 | 60k | tomer | running | smallest n, fastest memorization |
 
 ## Phase 1 — baseline sweep (tau_mem ∝ n) — lr/steps TBD from calibration
 | id | n | seed | owner | status | tau_gen | tau_mem | notes |
