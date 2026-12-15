@@ -1,27 +1,70 @@
-# Run ledger
+# Run ledger & division of labor
 
-Legend: todo | running | done | failed. Claim a row (Owner + running) BEFORE you start;
-commit results + flip to done when finished. Don't touch a row owned by someone else.
+SLURM limits each person to **one running job at a time** (course_interactive QOS), so we
+parallelize across **people**: each owns a disjoint set of runs and executes them serially.
 
-## Calibration — find LR + step budget
-| id | n | lr | max_steps | owner | status | notes |
-|----|---|----|-----------|-------|--------|-------|
-| cal-n256-lr1e3 | 256 | 1e-3 | 60k | tomer | done | FID still falling, f_mem=0 — undertrained |
-| cal-n256-lr1e2 | 256 | 1e-2 | 60k | tomer | running | does higher LR reach memorization + stay stable? |
-| cal-n64-lr1e2  | 64  | 1e-2 | 60k | tomer | running | smallest n, fastest memorization |
+**Protocol:** `git pull` → set your name + `running` on a row you own → run it → when it
+finishes, commit `runs/<dir>/results.json`+`summary.json`+`logs/<id>_*.out`, fill `tau_gen`/
+`tau_mem`, flip to `done` → `git push`. **Never touch a row owned by someone else.**
 
-## Phase 1 — baseline sweep (tau_mem ∝ n) — lr/steps TBD from calibration
-| id | n | seed | owner | status | tau_gen | tau_mem | notes |
-|----|---|------|-------|--------|---------|---------|-------|
-| base-n64   | 64   | 0 | - | todo | | | |
-| base-n128  | 128  | 0 | - | todo | | | |
-| base-n256  | 256  | 0 | - | todo | | | |
-| base-n512  | 512  | 0 | - | todo | | | |
-| base-n1024 | 1024 | 0 | - | todo | | | |
-| base-n2048 | 2048 | 0 | - | todo | | | |
+Owners: **dicori** (Tomer) and **partner** (← replace with the partner's username).
+Common settings for every run below: `dataset=celeba, lr=1e-2, 100k steps, ckpt 5000, n_eval 2000, seed 0`.
+Command shape:
+```
+sbatch -J mf_<id> -o logs/<id>_%j.out run_one.sbatch <n> 0 100000 5000 2000 1e-2 celeba <tag> "<extra flags>"
+```
+Status: `todo` | `running` | `done` | `failed`
 
-## Phase 2 — RQ1 interventions (fixed n, one knob at a time, 3 seeds)
-_fill once baseline lr/steps are set — one row per (intervention, n, seed)._
+---
 
-## Phase 3 — RQ2 signal
-_analysis of phase 1-2 logs (loss_gap / grad_var vs tau_mem); no new training runs._
+## Calibration (done, on LFW)
+lr=1e-3 was undertrained; **lr=1e-2 chosen**: n=256 gave tau_gen=35k, FID≈40 (vs 218 at 1e-3),
+f_mem just emerging at 60k → use **100k steps**; tau_mem ∝ n ⇒ sweep stays at **n ≤ 512**.
+
+## GATE — do this FIRST  (owner: dicori)
+Validates the zip-loader AND that lr=1e-2 reaches memorization on CelebA. Phase 2 compares
+against this baseline, so it must be `done` + f_mem rising before interventions start.
+| id | n | tag | owner | status | notes |
+|----|---|-----|-------|--------|-------|
+| cf-n256 | 256 | base | dicori | todo | = baseline n256. optional 3k-step smoke first to eyeball crops |
+```
+sbatch -J mf_cf-n256 -o logs/cf-n256_%j.out run_one.sbatch 256 0 100000 5000 2000 1e-2 celeba
+```
+
+## Phase 1 — baseline sweep (tau_mem ∝ n)
+tag defaults to `base`; no extra flags.
+| id | n | owner | status | tau_gen | tau_mem |
+|----|---|-------|--------|---------|---------|
+| base-n64  | 64  | dicori  | todo | | |
+| base-n128 | 128 | partner | todo | | |
+| base-n256 | 256 | dicori  | = cf-n256 | | |
+| base-n512 | 512 | partner | todo | | |
+```
+sbatch -J mf_base-n<N> -o logs/base-n<N>_%j.out run_one.sbatch <N> 0 100000 5000 2000 1e-2 celeba
+```
+
+## Phase 2 — RQ1 interventions (n=256, one knob each; AFTER the gate passes)
+Each is compared against base-n256. Hyperparams are first-pass — tune later. First pass: seed 0.
+| id | tag | extra flags | owner | status |
+|----|-----|-------------|-------|--------|
+| wd  | wd  | `--weight_decay 1e-4`   | dicori  | todo |
+| ema | ema | `--ema_decay 0.999`     | dicori  | todo |
+| aug | aug | `--augment`             | partner | todo |
+| kin | kin | `--kinetic_lambda 0.01` | partner | todo |
+| bag | bag | `--bagging`             | partner | todo |
+```
+# example (weight decay):
+sbatch -J mf_wd -o logs/wd_%j.out run_one.sbatch 256 0 100000 5000 2000 1e-2 celeba wd "--weight_decay 1e-4"
+```
+
+## Phase 3 — RQ2 (no new training runs)
+Analyze `loss_gap` / `grad_var` (in the logs) vs the measured `tau_mem` across all phase-1/2 runs.
+
+---
+
+## Ownership summary
+- **dicori:** `cf-n256` (gate), `base-n64`, `wd`, `ema`
+- **partner:** `base-n128`, `base-n512`, `aug`, `kin`, `bag`
+
+Each person runs their list serially (1-job limit). After phase 2, the 1–2 interventions that
+widen the window get 2 extra seeds (`seed 1`, `seed 2`) for error bars — split those then.
