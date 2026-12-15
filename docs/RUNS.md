@@ -26,7 +26,7 @@ Validates the zip-loader AND that lr=1e-2 reaches memorization on CelebA. Phase 
 against this baseline, so it must be `done` + f_mem rising before interventions start.
 | id | n | tag | owner | status | notes |
 |----|---|-----|-------|--------|-------|
-| cf-n256 | 256 | base | dicori | todo | = baseline n256. optional 3k-step smoke first to eyeball crops |
+| cf-n256 | 256 | base | dicori | running | = baseline n256. 3k-step smoke (job 26998, tag `smoke`) done: crops OK, FID 293, f_mem 0 |
 ```
 sbatch -J mf_cf-n256 -o logs/cf-n256_%j.out run_one.sbatch 256 0 100000 5000 2000 1e-2 celeba
 ```
