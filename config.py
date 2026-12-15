@@ -13,6 +13,7 @@ class Config:
     n_train: int = 1024            # training-set size (the quantity we sweep)
     n_test: int = 2048             # held-out test images for FID / monitored loss
     data_seed: int = 0             # fixes WHICH n images form the subset (reproducible)
+    dataset: str = "lfw"           # "lfw" (faces, default) | "celeba" | "cifar10"
 
     # ---- model (small U-Net, 3 resolution levels: 32 -> 16 -> 8) ----
     base_width: int = 32           # W; Bonnaire sweep is W in {8,16,32,48,64}

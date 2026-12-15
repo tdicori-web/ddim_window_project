@@ -23,7 +23,7 @@ def _load_run_cfg(cfg):
     if os.path.exists(path):
         saved = json.load(open(path))
         for k in ("n_train", "n_test", "data_seed", "image_size", "channels",
-                  "base_width", "timesteps", "beta_schedule"):
+                  "base_width", "timesteps", "beta_schedule", "dataset"):
             if k in saved:
                 setattr(cfg, k, saved[k])
     return cfg
