@@ -1,0 +1,16 @@
+--n_train 256 --seed 0 --out_dir runs/n256_s0_base
+--n_train 256 --seed 1 --out_dir runs/n256_s1_base
+--n_train 1024 --seed 0 --out_dir runs/n1024_s0_base
+--n_train 1024 --seed 1 --out_dir runs/n1024_s1_base
+--n_train 4096 --seed 0 --out_dir runs/n4096_s0_base
+--n_train 4096 --seed 1 --out_dir runs/n4096_s1_base
+--n_train 1024 --seed 0 --augment --out_dir runs/n1024_s0_aug
+--n_train 1024 --seed 1 --augment --out_dir runs/n1024_s1_aug
+--n_train 1024 --seed 0 --weight_decay 1e-4 --out_dir runs/n1024_s0_wd
+--n_train 1024 --seed 1 --weight_decay 1e-4 --out_dir runs/n1024_s1_wd
+--n_train 1024 --seed 0 --ema_decay 0.999 --out_dir runs/n1024_s0_ema
+--n_train 1024 --seed 1 --ema_decay 0.999 --out_dir runs/n1024_s1_ema
+--n_train 1024 --seed 0 --kinetic_lambda 0.01 --out_dir runs/n1024_s0_kin
+--n_train 1024 --seed 1 --kinetic_lambda 0.01 --out_dir runs/n1024_s1_kin
+--n_train 1024 --seed 0 --bagging --out_dir runs/n1024_s0_bag
+--n_train 1024 --seed 1 --bagging --out_dir runs/n1024_s1_bag

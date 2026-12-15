@@ -1,0 +1,96 @@
+Looking in indexes: https://pypi.org/simple, https://pypi.ngc.nvidia.com
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /gdown/
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /gdown/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /gdown/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /gdown/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /gdown/
+Collecting gdown
+  Downloading gdown-6.5.2-py3-none-any.whl.metadata (11 kB)
+Requirement already satisfied: beautifulsoup4 in /usr/local/lib/python3.10/dist-packages (from gdown) (4.12.3)
+Requirement already satisfied: filelock in /usr/local/lib/python3.10/dist-packages (from gdown) (3.15.4)
+Requirement already satisfied: requests[socks] in /usr/local/lib/python3.10/dist-packages (from gdown) (2.32.3)
+Requirement already satisfied: tqdm in /usr/local/lib/python3.10/dist-packages (from gdown) (4.66.5)
+Requirement already satisfied: typing-extensions>=4.0 in /usr/local/lib/python3.10/dist-packages (from gdown) (4.12.2)
+Requirement already satisfied: urllib3 in /usr/local/lib/python3.10/dist-packages (from gdown) (2.0.7)
+Requirement already satisfied: soupsieve>1.2 in /usr/local/lib/python3.10/dist-packages (from beautifulsoup4->gdown) (2.6)
+Requirement already satisfied: charset-normalizer<4,>=2 in /usr/local/lib/python3.10/dist-packages (from requests[socks]->gdown) (3.3.2)
+Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.10/dist-packages (from requests[socks]->gdown) (3.7)
+Requirement already satisfied: certifi>=2017.4.17 in /usr/local/lib/python3.10/dist-packages (from requests[socks]->gdown) (2024.8.30)
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /pysocks/
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /pysocks/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /pysocks/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /pysocks/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', OSError('Tunnel connection failed: 500 Internal Server Error'))': /pysocks/
+Collecting PySocks!=1.5.7,>=1.5.6 (from requests[socks]->gdown)
+  Downloading PySocks-1.7.1-py3-none-any.whl.metadata (13 kB)
+Downloading gdown-6.5.2-py3-none-any.whl (51 kB)
+Downloading PySocks-1.7.1-py3-none-any.whl (16 kB)
+Installing collected packages: PySocks, gdown
+  WARNING: The script gdown is installed in '/truenas/home/dicori/.local/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed PySocks-1.7.1 gdown-6.5.2
+
+[notice] A new release of pip is available: 24.2 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+== 1. what the container already provides ==
+torch 2.5.0a0+b465a5843b.nv24.09 | torchvision 0.20.0a0 | cuda True
+== 2. install the few extra deps into ~/.local (persists in home) ==
+Looking in indexes: https://pypi.org/simple, https://pypi.ngc.nvidia.com
+Requirement already satisfied: scipy in /usr/local/lib/python3.10/dist-packages (1.14.0)
+Requirement already satisfied: matplotlib in /usr/local/lib/python3.10/dist-packages (3.9.2)
+Requirement already satisfied: numpy<2.3,>=1.23.5 in /usr/local/lib/python3.10/dist-packages (from scipy) (1.24.4)
+Requirement already satisfied: contourpy>=1.0.1 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (1.3.0)
+Requirement already satisfied: cycler>=0.10 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (0.12.1)
+Requirement already satisfied: fonttools>=4.22.0 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (4.53.1)
+Requirement already satisfied: kiwisolver>=1.3.1 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (1.4.6)
+Requirement already satisfied: packaging>=20.0 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (23.2)
+Requirement already satisfied: pillow>=8 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (10.4.0)
+Requirement already satisfied: pyparsing>=2.3.1 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (3.1.4)
+Requirement already satisfied: python-dateutil>=2.7 in /usr/local/lib/python3.10/dist-packages (from matplotlib) (2.9.0.post0)
+Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.10/dist-packages (from python-dateutil>=2.7->matplotlib) (1.16.0)
+
+[notice] A new release of pip is available: 24.2 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+imports OK
+== 3. prefetch CelebA + InceptionV3 weights (needs internet) ==
+Traceback (most recent call last):
+  File "/truenas/home/dicori/.local/lib/python3.10/site-packages/gdown/download.py", line 492, in _get_download_response
+    url = get_url_from_gdrive_confirmation(contents)
+  File "/truenas/home/dicori/.local/lib/python3.10/site-packages/gdown/download.py", line 85, in get_url_from_gdrive_confirmation
+    raise FileURLRetrievalError(error)
+gdown.exceptions.FileURLRetrievalError: Too many users have viewed or downloaded this file recently. Please try accessing the file again later. If the file you are trying to access is particularly large or is shared with many people, it may take up to 24 hours to be able to view or download the file. If you still can't access a file after 24 hours, contact your domain administrator.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/truenas/home/dicori/memflow/data.py", line 37, in build_tensors
+    xtr = _materialize("train", cfg.n_train, cfg.data_seed, cfg)
+  File "/truenas/home/dicori/memflow/data.py", line 27, in _materialize
+    ds = datasets.CelebA(root=cfg.data_root, split=split, download=True, transform=_tf(cfg.image_size))
+  File "/usr/local/lib/python3.10/dist-packages/torchvision/datasets/celeba.py", line 85, in __init__
+    self.download()
+  File "/usr/local/lib/python3.10/dist-packages/torchvision/datasets/celeba.py", line 155, in download
+    download_file_from_google_drive(file_id, os.path.join(self.root, self.base_folder), filename, md5)
+  File "/usr/local/lib/python3.10/dist-packages/torchvision/datasets/utils.py", line 210, in download_file_from_google_drive
+    gdown.download(id=file_id, output=fpath, quiet=False, user_agent=USER_AGENT)
+  File "/truenas/home/dicori/.local/lib/python3.10/site-packages/gdown/download.py", line 876, in download
+    res, url = _get_download_response(
+  File "/truenas/home/dicori/.local/lib/python3.10/site-packages/gdown/download.py", line 503, in _get_download_response
+    raise FileURLRetrievalError(message)
+gdown.exceptions.FileURLRetrievalError: Failed to retrieve file url:
+
+	Too many users have viewed or downloaded this file recently. Please
+	try accessing the file again later. If the file you are trying to
+	access is particularly large or is shared with many people, it may
+	take up to 24 hours to be able to view or download the file. If you
+	still can't access a file after 24 hours, contact your domain
+	administrator.
+
+You may still be able to access the file from the browser:
+
+	https://drive.google.com/uc?id=0B7EVK8r0v71pZjFTYXZWM3FlRnM
+
+but Gdown can't. Please check connections and permissions.
+!! CelebA download failed (its Google-Drive source is often rate-limited). See README_ECE_HPC.md -> CelebA fallback.
+== setup finished ==
