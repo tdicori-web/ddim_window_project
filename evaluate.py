@@ -58,6 +58,25 @@ def evaluate(cfg):
         print(rec, flush=True)
         json.dump(results, open(os.path.join(cfg.out_dir, "results.json"), "w"), indent=2)
 
+        # --- visual record for the report: a sample grid, and the most-memorized
+        #     generated samples paired with their nearest TRAINING image. Never fatal. ---
+        try:
+            import torchvision.utils as vutils
+            from metrics import nn_ratio_and_index
+            vutils.save_image(gen[:16], os.path.join(cfg.out_dir, f"samples_{step:07d}.png"),
+                              nrow=4, normalize=True, value_range=(-1, 1))
+            ratios, nn_idx = nn_ratio_and_index(gen, xtr)
+            order = torch.argsort(ratios)[:8]                    # 8 closest-to-a-train-image
+            pairs = []
+            for j in order:
+                pairs.append(gen[int(j)])                        # generated
+                pairs.append(xtr[int(nn_idx[int(j)])])           # its nearest training image
+            vutils.save_image(torch.stack(pairs),
+                              os.path.join(cfg.out_dir, f"memorized_{step:07d}.png"),
+                              nrow=2, normalize=True, value_range=(-1, 1))
+        except Exception as e:
+            print("sample-grid save skipped:", e, flush=True)
+
     if results:
         tau_gen = min(results, key=lambda r: r["fid"])["step"]
         mem_steps = [r["step"] for r in results if r["f_mem_ci"][0] > 0]

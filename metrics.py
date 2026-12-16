@@ -30,6 +30,21 @@ def memorization_fraction(gen, train, k=1.0 / 3.0, bootstrap=1000, chunk=256):
     return f_mem, (lo, hi)
 
 
+@torch.no_grad()
+def nn_ratio_and_index(gen, train, chunk=256):
+    """Per generated sample: (NN-ratio d1/d2, index of its nearest TRAINING image).
+    Used to pull out the most-memorized samples for a visual (generated | nearest-train)."""
+    g = gen.flatten(1).float()
+    tr = train.flatten(1).float()
+    ratios, idx = [], []
+    for i in range(0, g.size(0), chunk):
+        d = torch.cdist(g[i:i + chunk], tr)
+        vals, ind = torch.topk(d, 2, dim=1, largest=False)
+        ratios.append(vals[:, 0] / (vals[:, 1] + 1e-12))
+        idx.append(ind[:, 0])
+    return torch.cat(ratios), torch.cat(idx)
+
+
 # ---------------------------------------------------------------------------
 # FID with torchvision InceptionV3 features.
 # NOTE: this uses torchvision's inception, not the original FID inception, so
