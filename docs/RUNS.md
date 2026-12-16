@@ -7,7 +7,7 @@ parallelize across **people**: each owns a disjoint set of runs and executes the
 finishes, commit `runs/<dir>/results.json`+`summary.json`+`logs/<id>_*.out`, fill `tau_gen`/
 `tau_mem`, flip to `done` → `git push`. **Never touch a row owned by someone else.**
 
-Owners: **dicori** (Tomer) and **partner** (← replace with the partner's username).
+Owners: **dicori** (Tomer) and **barbel** (Bar).
 Common settings for every run below: `dataset=celeba, lr=1e-2, 100k steps, ckpt 5000, n_eval 2000, seed 0`.
 Command shape:
 ```
@@ -62,9 +62,9 @@ tau_mem, not absolute width.)
 |----|-----|-------------|-------|--------|
 | wd  | wd  | `--weight_decay 1e-4`   | dicori  | todo |
 | ema | ema | `--ema_decay 0.999`     | dicori  | todo |
-| aug | aug | `--augment`             | partner | todo |
-| kin | kin | `--kinetic_lambda 0.01` | partner | todo |
-| bag | bag | `--bagging`             | partner | todo |
+| aug | aug | `--augment`             | barbel  | todo |
+| kin | kin | `--kinetic_lambda 0.01` | barbel  | todo |
+| bag | bag | `--bagging`             | barbel  | todo |
 ```
 # example (weight decay):
 sbatch -J mf_wd -o logs/wd_%j.out run_one.sbatch 256 0 100000 5000 2000 1e-2 celeba wd "--weight_decay 1e-4"
@@ -87,7 +87,7 @@ Analyze `loss_gap` / `grad_var` (in the logs) vs the measured `tau_mem` across a
 
 ## Ownership summary
 - **dicori:** `cf-n256` (gate), `base-n64`, `base-n128`, `base-n512`, `wd`, `ema`
-- **partner:** `aug`, `kin`, `bag`
+- **barbel:** `aug`, `kin`, `bag`
 
 Each person runs their list serially (1-job limit). After phase 2, the 1–2 interventions that
 widen the window get 2 extra seeds (`seed 1`, `seed 2`) for error bars — split those then.
