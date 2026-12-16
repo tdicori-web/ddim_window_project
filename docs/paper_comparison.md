@@ -31,6 +31,12 @@ We match the scientific **core** (dataset, metric, LR, the mechanism). We deviat
 Plug the paper's numbers: tau_gen ≈ 100k (constant), tau_mem ≈ 300·n, so they are equal at
 **n_gm ≈ 100000 / 300 ≈ 333**. The window only opens for n > n_gm.
 
+> ⚠️ **Provisional — uses the PAPER's slope (300).** OUR measured slope is **tau_mem/n ≈ 200**
+> (234 at n64, 195 at n256, from 2 points). If our tau_gen ≈ 100k too, then OUR **n_gm ≈ 500**
+> (n512 at the edge), and n1024 gives **tau_mem ≈ 205k, window ≈ 105k** (not 307k/207k). We
+> cannot yet measure our tau_gen (FID too noisy) — it is inherited from the paper. Recompute
+> n_gm, the window, and the n1024 target with our own slope + a tau_gen estimate once n128/n512 land.
+
 - Our baselines n = 64, 128, 256 are **all below n_gm ≈ 333** → no window is expected (memorization
   begins before FID bottoms). This is exactly what we observe, and it matches the paper.
 - Our measured tau_mem roughly matches 300·n:
