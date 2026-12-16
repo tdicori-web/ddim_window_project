@@ -49,7 +49,10 @@ sbatch -J mf_base-n<N> -o logs/base-n<N>_%j.out run_one.sbatch <N> 0 100000 5000
 ```
 
 ## Phase 2 — RQ1 interventions (n=256, one knob each; AFTER the gate passes)
-Each is compared against base-n256. Hyperparams are first-pass — tune later. First pass: seed 0.
+RQ1 reframed: since tau_gen is constant, *widening the window ≡ DELAYING tau_mem*. Per intervention,
+measure the shift in tau_mem vs base-n256 AND check tau_gen / FID is not hurt. Hyperparams are
+first-pass — tune later. First pass: seed 0. (See `docs/paper_comparison.md` for why we measure
+tau_mem, not absolute width.)
 | id | tag | extra flags | owner | status |
 |----|-----|-------------|-------|--------|
 | wd  | wd  | `--weight_decay 1e-4`   | dicori  | todo |
@@ -61,6 +64,16 @@ Each is compared against base-n256. Hyperparams are first-pass — tune later. F
 # example (weight decay):
 sbatch -J mf_wd -o logs/wd_%j.out run_one.sbatch 256 0 100000 5000 2000 1e-2 celeba wd "--weight_decay 1e-4"
 ```
+
+## Phase 2b — verification at scale (capstone; needs train.py resume)
+The sweep n (64–256) sit BELOW n_gm ≈ 333, so no window exists there — this is expected, not a bug
+(see `docs/paper_comparison.md`). To show window-widening DIRECTLY, run the RQ1 winner + a baseline at
+**n = 1024** (> n_gm; window ≈ 207k) with resume + self-resubmitting jobs to ~400k steps (unattended,
+~2–3 days each). A full 2–4M-step faithful run is NOT feasible here and is not needed.
+| id | n | tag | owner | status |
+|----|---|-----|-------|--------|
+| verify-base-n1024      | 1024 | base          | - | todo (after RQ1 winner is known) |
+| verify-winner-n1024    | 1024 | `<winner tag>`| - | todo (after RQ1 winner is known) |
 
 ## Phase 3 — RQ2 (no new training runs)
 Analyze `loss_gap` / `grad_var` (in the logs) vs the measured `tau_mem` across all phase-1/2 runs.
