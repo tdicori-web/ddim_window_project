@@ -1,6 +1,7 @@
 """Offline evaluation: for every checkpoint in a run dir, sample via DDIM and
 compute FID (quality) and f_mem (memorization). Writes results.json, from which
-tau_gen = argmin FID and tau_mem = first step with f_mem > 0.
+tau_gen = argmin FID and tau_mem = first step where f_mem is
+significantly > 0 (lower bound of its bootstrap CI, f_mem_ci[0], is > 0).
 
 Example:
     python evaluate.py --out_dir runs/n1024_s0_base
@@ -59,7 +60,7 @@ def evaluate(cfg):
 
     if results:
         tau_gen = min(results, key=lambda r: r["fid"])["step"]
-        mem_steps = [r["step"] for r in results if r["f_mem"] > 0]
+        mem_steps = [r["step"] for r in results if r["f_mem_ci"][0] > 0]
         tau_mem = min(mem_steps) if mem_steps else None
         summary = dict(tau_gen=tau_gen, tau_mem=tau_mem)
         json.dump(summary, open(os.path.join(cfg.out_dir, "summary.json"), "w"), indent=2)

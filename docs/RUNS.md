@@ -26,7 +26,7 @@ Validates the zip-loader AND that lr=1e-2 reaches memorization on CelebA. Phase 
 against this baseline, so it must be `done` + f_mem rising before interventions start.
 | id | n | tag | owner | status | notes |
 |----|---|-----|-------|--------|-------|
-| cf-n256 | 256 | base | dicori | running | = baseline n256. 3k-step smoke (job 26998, tag `smoke`) done: crops OK, FID 293, f_mem 0 |
+| cf-n256 | 256 | base | dicori | done | PASSED: f_mem significant from 50k, 0.0225 at 100k. = baseline n256. 3k-step smoke (job 26998, tag `smoke`) done: crops OK, FID 293, f_mem 0 |
 ```
 sbatch -J mf_cf-n256 -o logs/cf-n256_%j.out run_one.sbatch 256 0 100000 5000 2000 1e-2 celeba
 ```
@@ -35,10 +35,15 @@ sbatch -J mf_cf-n256 -o logs/cf-n256_%j.out run_one.sbatch 256 0 100000 5000 200
 tag defaults to `base`; no extra flags.
 | id | n | owner | status | tau_gen | tau_mem |
 |----|---|-------|--------|---------|---------|
-| base-n64  | 64  | dicori  | todo | | |
-| base-n128 | 128 | partner | todo | | |
-| base-n256 | 256 | dicori  | = cf-n256 | | |
-| base-n512 | 512 | partner | todo | | |
+| base-n64  | 64  | dicori  | done | 80000 | 15000 |
+| base-n128 | 128 | dicori  | todo | | |
+| base-n256 | 256 | dicori  | done (= cf-n256) | 25000 (*) | 50000 |
+| base-n512 | 512 | dicori  | todo | | |
+
+tau_mem = first checkpoint with f_mem_ci[0] > 0.
+(*) 25k is the first local FID minimum (57.4), before memorization onset. The global argmin, which
+`summary.json` reports, is 85k (54.6). base-n64's 80000 is the global argmin.
+
 ```
 sbatch -J mf_base-n<N> -o logs/base-n<N>_%j.out run_one.sbatch <N> 0 100000 5000 2000 1e-2 celeba
 ```
@@ -63,8 +68,8 @@ Analyze `loss_gap` / `grad_var` (in the logs) vs the measured `tau_mem` across a
 ---
 
 ## Ownership summary
-- **dicori:** `cf-n256` (gate), `base-n64`, `wd`, `ema`
-- **partner:** `base-n128`, `base-n512`, `aug`, `kin`, `bag`
+- **dicori:** `cf-n256` (gate), `base-n64`, `base-n128`, `base-n512`, `wd`, `ema`
+- **partner:** `aug`, `kin`, `bag`
 
 Each person runs their list serially (1-job limit). After phase 2, the 1–2 interventions that
 widen the window get 2 extra seeds (`seed 1`, `seed 2`) for error bars — split those then.
