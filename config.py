@@ -29,6 +29,7 @@ class Config:
     momentum: float = 0.9          # SGD + momentum, as in the baseline
     max_steps: int = 300000
     seed: int = 0                  # training seed (optimization randomness)
+    resume: bool = False           # continue from out_dir/resume.pt if it exists
 
     # ---- interventions (RQ1 knobs; all off = plain baseline) ----
     weight_decay: float = 0.0

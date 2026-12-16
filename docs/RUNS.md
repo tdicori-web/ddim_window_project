@@ -36,9 +36,9 @@ tag defaults to `base`; no extra flags.
 | id | n | owner | status | tau_gen | tau_mem |
 |----|---|-------|--------|---------|---------|
 | base-n64  | 64  | dicori  | done | 80000 | 15000 |
-| base-n128 | 128 | dicori  | todo | | |
+| base-n128 | 128 | dicori  | running (job 27209) | | |
 | base-n256 | 256 | dicori  | done (= cf-n256) | 25000 (*) | 50000 |
-| base-n512 | 512 | dicori  | todo | | |
+| base-n512 | 512 | dicori  | todo (queued in chain; 160k steps, `--resume`, ~3 jobs) | | |
 
 tau_mem = first checkpoint with f_mem_ci[0] > 0.
 (*) 25k is the first local FID minimum (57.4), before memorization onset. The global argmin, which
@@ -46,6 +46,11 @@ tau_mem = first checkpoint with f_mem_ci[0] > 0.
 
 ```
 sbatch -J mf_base-n<N> -o logs/base-n<N>_%j.out run_one.sbatch <N> 0 100000 5000 2000 1e-2 celeba
+```
+**base-n512 exception:** 160k steps (to pass tau_mem) is ~8.6h of training, over the 4h wall, so
+`chain_baselines.sh` resubmits it with `--resume` until `summary.json` exists (~3 jobs, max 4):
+```
+sbatch -J mf_base-n512 -o logs/base-n512_%j.out run_one.sbatch 512 0 160000 5000 2000 1e-2 celeba base "--resume"
 ```
 
 ## Phase 2 — RQ1 interventions (n=256, one knob each; AFTER the gate passes)

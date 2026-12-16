@@ -22,8 +22,42 @@ def ema_update(ema, model, decay):
             pe.mul_(decay).add_(pm, alpha=1 - decay)
 
 
+# Fields that may legitimately differ between the first job and a resumed one.
+RESUME_MAY_DIFFER = ("device", "resume", "out_dir", "data_root", "max_steps",
+                     "sample_steps", "n_eval_samples", "mem_k")
+
+
+def save_resume(path, cfg, model, ema, opt, next_step, log, gn_window):
+    """Full training state. Written atomically: a job killed mid-write keeps the old file."""
+    state = dict(cfg=dict(vars(cfg)), next_step=next_step, model=model.state_dict(),
+                 ema=ema.state_dict() if ema is not None else None,
+                 opt=opt.state_dict(), log=log, gn_window=gn_window,
+                 rng_cpu=torch.get_rng_state(),
+                 rng_cuda=torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None)
+    torch.save(state, path + ".tmp")
+    os.replace(path + ".tmp", path)
+
+
+def load_resume(path, cfg, model, ema, opt):
+    """Restore everything in place; returns (next_step, log, gn_window)."""
+    st = torch.load(path, map_location="cpu")        # RNG states must stay on the CPU
+    diff = {k: (st["cfg"].get(k), v) for k, v in vars(cfg).items()
+            if k not in RESUME_MAY_DIFFER and st["cfg"].get(k) != v}
+    if diff:
+        raise ValueError(f"resume config mismatch (saved, requested): {diff}")
+    model.load_state_dict(st["model"])
+    if ema is not None:
+        ema.load_state_dict(st["ema"])
+    opt.load_state_dict(st["opt"])
+    torch.set_rng_state(st["rng_cpu"])
+    if st["rng_cuda"] is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(st["rng_cuda"])
+    return st["next_step"], st["log"], st["gn_window"]
+
+
 def train(cfg):
     os.makedirs(cfg.out_dir, exist_ok=True)
+    resume_path = os.path.join(cfg.out_dir, "resume.pt")
     json.dump({k: v for k, v in vars(cfg).items() if k != "device"},
               open(os.path.join(cfg.out_dir, "cfg.json"), "w"), indent=2)
     torch.manual_seed(cfg.seed)
@@ -41,6 +75,9 @@ def train(cfg):
 
     bs = min(cfg.n_train, cfg.batch_size)
     log, gn_window, step = [], [], 0
+    if cfg.resume and os.path.exists(resume_path):
+        step, log, gn_window = load_resume(resume_path, cfg, model, ema, opt)
+        print(f"resumed at step {step}", flush=True)
     while step <= cfg.max_steps:
         if cfg.bagging:
             idx = torch.randint(0, xtr.size(0), (bs,), device=dev)        # bootstrap resample
@@ -76,6 +113,7 @@ def train(cfg):
         if step % cfg.ckpt_every == 0:
             sd = (ema if ema is not None else model).state_dict()
             torch.save(sd, os.path.join(cfg.out_dir, f"ckpt_{step:07d}.pt"))
+            save_resume(resume_path, cfg, model, ema, opt, step + 1, log, gn_window)
 
         step += 1
 
