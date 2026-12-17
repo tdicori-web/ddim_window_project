@@ -38,8 +38,11 @@ opens for n > n_gm.
 > Required before any window / n_gm statement: (1) evaluate FID on **EMA weights**, (2) **10k-sample**
 > FID at key checkpoints, (3) a single **locked tau_mem definition** (CI>0 vs ≥1%-sustained — see below;
 > switching it moves the slope and n_gm, so decide first and recompute all baselines). Also: the
-> "smaller model → memorizes sooner" notes below are likely **backwards** — the paper reports narrower
-> models memorize *later* — so verify against the paper before attributing our lower slope to model size.
+> "smaller model → memorizes sooner" notes below are **confirmed backwards** — the paper reports narrower
+> models memorize *later* (arXiv 2505.17638 §2/Fig.3: τ_gen ∝ W⁻¹, τ_mem ∝ n·W⁻¹), so our *smaller* model
+> predicts a *larger* slope than the paper's — the 234 < 300 we measured likely reflects the sensitive CI>0
+> tau_mem definition, not capacity. Bonus: n_gm = τ_gen/slope is **W-independent** (both ∝ 1/W), so our n_gm
+> should sit near the paper's ≈333 regardless of model size — once tau_gen is measured cleanly.
 
 > ✅ **Measured (4-point baseline sweep, 2026-12-16).** OUR slope is **tau_mem/n ≈ 234** (least
 > squares through the origin over n = 64/128/256/512; per-point ratios 234/234/195/244 — linear
@@ -63,9 +66,11 @@ opens for n > n_gm.
 | 256 | ~77k  | 50k  | 195 |
 | 512 | ~154k | 125k | 244 |
 
-  tau_mem grows linearly with n across an 8× range. The mild undershoot (our slope ≈ 234 vs the
-  paper's ≈ 300) is consistent with our **smaller model** (less capacity → memorizes a bit sooner)
-  and fewer eval samples.
+  tau_mem grows linearly with n across an 8× range. The gap vs the paper's 300 is **not** a model-size
+  effect — the paper's τ_mem ∝ n/W means our *smaller* model should give a *larger* slope, not a smaller
+  one. The prime suspect is our sensitive CI>0 tau_mem definition (fires at ~4/2000 samples); a
+  ≥1%-sustained definition would raise tau_mem (n256: 50k→85k) and the slope toward/above 300 — the
+  direction model size predicts. Confirm once the definition is locked.
 
 > Note on tau_gen: because our FID uses only 2000 samples it is noisy, and because our runs end near
 > tau_gen (~85k) rather than well past it, the FID "global minimum" is unreliable. We therefore rely on
@@ -92,6 +97,7 @@ opens for n > n_gm.
 ## Deviations and their causes (for the report's "limitations")
 - **Fewer steps (100k vs 2M+):** we see only the early dynamics; small-n tau_mem is captured, large-n
   windows need resume.
-- **Smaller model (898k vs 4M):** memorizes slightly sooner (tau_mem/n ≈ 234 vs ≈ 300); qualitative scaling unchanged.
+- **Smaller model (898k vs 4M):** the paper finds narrower ⇒ *later* memorization (τ_mem ∝ n/W), so capacity
+  does NOT explain our lower slope; n_gm = τ_gen/slope is W-independent (both ∝ 1/W), so it should still land near the paper's ≈333.
 - **Fewer eval samples (2000 vs 10,000) + DDIM 50 vs 200:** noisier FID, so tau_gen is hard to pin; we rely on tau_mem.
 - **n below the paper's range:** our small n sit below n_gm, so the window is closed for them by design.
