@@ -27,9 +27,19 @@ paper, where we deviate, and why — so the whole team (and the report) share on
 We match the scientific **core** (dataset, metric, LR, the mechanism). We deviate on **scale**
 (model, steps, eval samples, n range) — all budget-driven (1080ti, 4-hour wall, one-job QOS).
 
-## Key reconciliation: the window opens between n=256 and n=512 — as the paper predicts
+## Key reconciliation: tau_mem ∝ n is solid; the window / n_gm claims are provisional
 The paper: tau_gen constant, tau_mem ≈ 300·n, equal at **n_gm ≈ 100000/300 ≈ 333**; the window
 opens for n > n_gm.
+
+> ⚠️ **Team review 2026-12-17 — do NOT put the tau_gen-dependent claims in the report yet.** The
+> `tau_mem ∝ n` slope (≈234) is robust. But every claim that depends on **tau_gen** — n_gm ≈ 370, and
+> "a window is observed at n=512" — rests on a FID curve from only 2000 samples that jumps ~10 points
+> between adjacent checkpoints (n256: 58.9 → 70.8 → 54.6), so its argmin is noise, not a real tau_gen.
+> Required before any window / n_gm statement: (1) evaluate FID on **EMA weights**, (2) **10k-sample**
+> FID at key checkpoints, (3) a single **locked tau_mem definition** (CI>0 vs ≥1%-sustained — see below;
+> switching it moves the slope and n_gm, so decide first and recompute all baselines). Also: the
+> "smaller model → memorizes sooner" notes below are likely **backwards** — the paper reports narrower
+> models memorize *later* — so verify against the paper before attributing our lower slope to model size.
 
 > ✅ **Measured (4-point baseline sweep, 2026-12-16).** OUR slope is **tau_mem/n ≈ 234** (least
 > squares through the origin over n = 64/128/256/512; per-point ratios 234/234/195/244 — linear
