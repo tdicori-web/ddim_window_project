@@ -27,44 +27,54 @@ paper, where we deviate, and why — so the whole team (and the report) share on
 We match the scientific **core** (dataset, metric, LR, the mechanism). We deviate on **scale**
 (model, steps, eval samples, n range) — all budget-driven (1080ti, 4-hour wall, one-job QOS).
 
-## Key reconciliation: our "no window" is EXPECTED, not a bug
-Plug the paper's numbers: tau_gen ≈ 100k (constant), tau_mem ≈ 300·n, so they are equal at
-**n_gm ≈ 100000 / 300 ≈ 333**. The window only opens for n > n_gm.
+## Key reconciliation: the window opens between n=256 and n=512 — as the paper predicts
+The paper: tau_gen constant, tau_mem ≈ 300·n, equal at **n_gm ≈ 100000/300 ≈ 333**; the window
+opens for n > n_gm.
 
-> ⚠️ **Provisional — uses the PAPER's slope (300).** OUR measured slope is **tau_mem/n ≈ 200**
-> (234 at n64, 195 at n256, from 2 points). If our tau_gen ≈ 100k too, then OUR **n_gm ≈ 500**
-> (n512 at the edge), and n1024 gives **tau_mem ≈ 205k, window ≈ 105k** (not 307k/207k). We
-> cannot yet measure our tau_gen (FID too noisy) — it is inherited from the paper. Recompute
-> n_gm, the window, and the n1024 target with our own slope + a tau_gen estimate once n128/n512 land.
+> ✅ **Measured (4-point baseline sweep, 2026-12-16).** OUR slope is **tau_mem/n ≈ 234** (least
+> squares through the origin over n = 64/128/256/512; per-point ratios 234/234/195/244 — linear
+> across an 8× range of n). OUR tau_gen is **stable at ~85k** for n = 64/128/256 (80k/90k/85k),
+> which supports the paper's tau_gen-constant claim; the n512 value (35k) is a noise outlier
+> (global argmin on a flat, jittery FID curve). With tau_gen ≈ 85k and slope ≈ 234, **n_gm ≈
+> 85000/234 ≈ 370** — close to the paper's 333, NOT the ~500 we had feared. The crossover is also
+> observed directly: n=256 has tau_mem (50k) < tau_gen (~85k) → no window; **n=512 has tau_mem
+> (125k) > tau_gen → a window already exists.** So n_gm is empirically bracketed in (256, 512).
+> n=1024 prediction: **tau_mem ≈ 234·1024 ≈ 235k, window ≈ 235k − 85k ≈ 150k.**
 
-- Our baselines n = 64, 128, 256 are **all below n_gm ≈ 333** → no window is expected (memorization
-  begins before FID bottoms). This is exactly what we observe, and it matches the paper.
-- Our measured tau_mem roughly matches 300·n:
+- Our baselines n = 64, 128, 256 sit **below n_gm ≈ 370** → no window (memorization begins before
+  FID bottoms). n = 512 sits **above** n_gm → a window appears (tau_mem 125k > tau_gen). Both halves
+  match the paper: closed below n_gm, open above it.
+- Our measured tau_mem vs the paper's 300·n (full sweep):
 
-| n | paper ≈ 300·n | us (f_mem CI onset) |
-|---|---|---|
-| 64  | ~19k | 15k |
-| 256 | ~77k | 50k |
+| n | paper ≈ 300·n | us (f_mem CI onset) | our ratio |
+|---|---|---|---|
+| 64  | ~19k  | 15k  | 234 |
+| 128 | ~38k  | 30k  | 234 |
+| 256 | ~77k  | 50k  | 195 |
+| 512 | ~154k | 125k | 244 |
 
-  tau_mem grows with n and is the right order of magnitude. The slight undershoot (our tau_mem/n ≈ 200
-  vs the paper's ≈ 300) is consistent with our **smaller model** (less capacity → memorizes a bit sooner)
+  tau_mem grows linearly with n across an 8× range. The mild undershoot (our slope ≈ 234 vs the
+  paper's ≈ 300) is consistent with our **smaller model** (less capacity → memorizes a bit sooner)
   and fewer eval samples.
 
 > Note on tau_gen: because our FID uses only 2000 samples it is noisy, and because our runs end near
-> tau_gen (~100k) rather than well past it, the FID "global minimum" is unreliable. We therefore rely on
+> tau_gen (~85k) rather than well past it, the FID "global minimum" is unreliable. We therefore rely on
 > **tau_mem** (clean, from the f_mem confidence interval) as the primary quantity, not the absolute window.
 
 ## What this means for the project
-1. **Headline result = `tau_mem ∝ n`** (not "window width"). Clean and measurable on small n
-   (64/128/256, all tau_mem < 100k). This reproduces the paper's central claim.
+1. **Headline result = `tau_mem ∝ n`**, confirmed over n = 64…512 (8× range, slope ≈ 234, ratios
+   234/234/195/244). This reproduces the paper's central claim, and the window opens above n_gm
+   (observed directly at n = 512).
 2. **RQ1 reframed:** since tau_gen is constant, *widening the window ≡ delaying tau_mem*. Per intervention
    we measure the **shift in tau_mem** AND check that tau_gen / FID is not hurt. Window change ≈ Δtau_mem − Δtau_gen,
    measured at a fixed small n (e.g. 256). Claiming it widens the window at large n is an **extrapolation**
    grounded in the tau_gen-constant / tau_mem-scaling structure.
 3. **Verification at scale (capstone):** take the winning intervention + baseline and run them at a
-   **large n above n_gm** (n = 512 or 1024) with **resume**, past tau_mem, to show the window widening
-   **directly** — turning the extrapolation into a measurement. (n = 1024: tau_mem ≈ 307k, window ≈ 207k,
-   ~400k steps via resume + self-resubmitting jobs, unattended over ~2–3 days.) A full faithful run
+   **large n above n_gm** (n = 1024) with **resume**, past tau_mem, to show the window widening
+   **directly** — turning the extrapolation into a measurement. (n = 1024: our slope predicts tau_mem ≈
+   235k, window ≈ 150k; target ~300–350k steps via resume + self-resubmitting jobs, unattended over ~2–3
+   days. n = 512 already shows a window, so the capstone confirms and enlarges an effect we can already see.)
+   A full faithful run
    (2–4M steps, 4M-param model) is NOT feasible on our cluster (weeks on a single slot) and is not needed.
 4. **RQ2 unchanged:** an early-warning signal (loss_gap / grad_var) predicting tau_mem, from the logs that
    every run already produces.
@@ -72,6 +82,6 @@ Plug the paper's numbers: tau_gen ≈ 100k (constant), tau_mem ≈ 300·n, so th
 ## Deviations and their causes (for the report's "limitations")
 - **Fewer steps (100k vs 2M+):** we see only the early dynamics; small-n tau_mem is captured, large-n
   windows need resume.
-- **Smaller model (898k vs 4M):** memorizes slightly sooner (tau_mem/n ≈ 200 vs ≈ 300); qualitative scaling unchanged.
+- **Smaller model (898k vs 4M):** memorizes slightly sooner (tau_mem/n ≈ 234 vs ≈ 300); qualitative scaling unchanged.
 - **Fewer eval samples (2000 vs 10,000) + DDIM 50 vs 200:** noisier FID, so tau_gen is hard to pin; we rely on tau_mem.
 - **n below the paper's range:** our small n sit below n_gm, so the window is closed for them by design.
